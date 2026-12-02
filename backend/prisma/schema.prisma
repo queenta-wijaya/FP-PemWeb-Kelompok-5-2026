@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  REQUESTER
+  ADMIN
+}
+
+enum BookingStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  IN_USE
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id               Int          @id @default(autoincrement())
+  name             String
+  email            String       @unique
+  role             Role         @default(REQUESTER)
+  createdAt        DateTime     @default(now())
+  bookings         Booking[]    @relation("RequesterBookings")
+  reviewedBookings Booking[]    @relation("ReviewerBookings")
+  logs             BookingLog[]
+}
+
+model Room {
+  id             Int            @id @default(autoincrement())
+  name           String
+  building       String
+  capacity       Int
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  roomFacilities RoomFacility[]
+  bookings       Booking[]
+}
+
+model Facility {
+  id             Int             @id @default(autoincrement())
+  name           String
+  description    String?
+  totalStock     Int
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  roomFacilities RoomFacility[]
+  bookingDetails BookingDetail[]
+}
+
+model RoomFacility {
+  roomId     Int
+  facilityId Int
+  quantity   Int
+  room       Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  facility   Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, facilityId])
+}
+
+model Booking {
+  id               Int             @id @default(autoincrement())
+  requesterId      Int
+  roomId           Int
+  startAt          DateTime
+  endAt            DateTime
+  participantCount Int
+  purpose          String
+  status           BookingStatus   @default(DRAFT)
+  reviewedBy       Int?
+  rejectionReason  String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  requester        User            @relation("RequesterBookings", fields: [requesterId], references: [id])
+  reviewer         User?           @relation("ReviewerBookings", fields: [reviewedBy], references: [id])
+  room             Room            @relation(fields: [roomId], references: [id])
+  details          BookingDetail[]
+  logs             BookingLog[]
+
+  @@index([roomId, startAt, endAt, status])
+}
+
+model BookingDetail {
+  id         Int      @id @default(autoincrement())
+  bookingId  Int
+  facilityId Int
+  quantity   Int
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  facility   Facility @relation(fields: [facilityId], references: [id])
+
+  @@unique([bookingId, facilityId])
+}
+
+model BookingLog {
+  id        Int            @id @default(autoincrement())
+  bookingId Int
+  actorId   Int
+  action    String
+  oldStatus BookingStatus?
+  newStatus BookingStatus
+  note      String?
+  createdAt DateTime       @default(now())
+  booking   Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  actor     User           @relation(fields: [actorId], references: [id])
+}
