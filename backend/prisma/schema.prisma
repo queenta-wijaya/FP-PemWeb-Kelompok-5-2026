@@ -99,6 +99,7 @@ model BookingDetail {
   facility   Facility @relation(fields: [facilityId], references: [id])
 
   @@unique([bookingId, facilityId])
+  @@index([facilityId, bookingId])
 }
 
 model BookingLog {
