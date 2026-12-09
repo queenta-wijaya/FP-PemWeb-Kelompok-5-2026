@@ -23,6 +23,16 @@ export interface RoomDTO {
   building: string;
   capacity: number;
   isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  /** Fasilitas yang tersedia di ruang (relasi M:N RoomFacility). */
+  facilities?: RoomFacilityDTO[];
+}
+
+export interface RoomFacilityDTO {
+  facilityId: number;
+  quantity: number;
+  facility?: FacilityDTO;
 }
 
 export interface FacilityDTO {
@@ -31,6 +41,10 @@ export interface FacilityDTO {
   description: string | null;
   totalStock: number;
   isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  /** Hanya ada jika GET /facilities dipanggil dengan ?roomId=. */
+  roomQuantity?: number;
 }
 
 export interface BookingDetailDTO {
@@ -99,6 +113,8 @@ export interface ApiPaginatedResponse<T> {
 
 export interface ApiErrorResponse {
   message: string;
+  /** Kode error yang stabil untuk logika frontend, mis. BOOKING_CONFLICT. */
+  code?: string;
   errors?: Record<string, string>;
 }
 
@@ -112,4 +128,89 @@ export interface DashboardSummaryDTO {
     approvedOrActiveCount: number;
   }>;
   totalBookings: number;
+}
+
+/* ===================== Payload request (dipakai frontend) ===================== */
+
+export interface LoginPayload {
+  email: string;
+}
+
+export interface FacilityLinePayload {
+  facilityId: number;
+  quantity: number;
+}
+
+export interface RoomPayload {
+  name: string;
+  building: string;
+  capacity: number;
+  isActive?: boolean;
+  /** Jika dikirim, daftar fasilitas ruang diganti seluruhnya. */
+  facilities?: FacilityLinePayload[];
+}
+
+export interface FacilityPayload {
+  name: string;
+  description?: string | null;
+  totalStock: number;
+  isActive?: boolean;
+}
+
+export interface BookingCreatePayload {
+  roomId: number;
+  /** ISO 8601 dengan zona waktu, mis. 2026-12-10T09:00:00+07:00 */
+  startAt: string;
+  endAt: string;
+  participantCount: number;
+  purpose: string;
+  details?: FacilityLinePayload[];
+  /** true = langsung diajukan (DRAFT -> SUBMITTED). */
+  submit?: boolean;
+}
+
+export type BookingUpdatePayload = Partial<Omit<BookingCreatePayload, 'submit'>>;
+
+export interface BookingActionPayload {
+  note?: string;
+}
+
+export interface BookingRejectPayload {
+  reason: string;
+}
+
+export type BookingSortBy =
+  | 'id'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'startAt'
+  | 'endAt'
+  | 'participantCount'
+  | 'status'
+  | 'roomName';
+
+export interface BookingListQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  /** Satu status atau beberapa dipisah koma, mis. APPROVED,IN_USE */
+  status?: string;
+  roomId?: number;
+  requesterId?: number;
+  startFrom?: string;
+  startTo?: string;
+  sortBy?: BookingSortBy;
+  sortOrder?: 'asc' | 'desc';
+}
+
+export interface StatusOptionDTO {
+  value: BookingStatus;
+  label: string;
+}
+
+export interface RoomScheduleSlotDTO {
+  id: number;
+  startAt: string;
+  endAt: string;
+  status: BookingStatus;
 }
