@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsx --test tests/bookingService.test.ts",
+    "test": "tsx --test tests/bookingService.test.ts tests/api.unit.test.ts",
     "test:integration": "tsx --test tests/bookingService.integration.test.ts",
+    "test:api": "tsx --test tests/api.integration.test.ts",
     "postinstall": "prisma skills sync || exit 0",
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
