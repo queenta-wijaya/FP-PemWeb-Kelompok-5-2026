@@ -13,7 +13,7 @@ Saya menyiapkan fondasi database dengan schema Prisma, migrasi, relasi, dan data
 | Transaksi | Approval dan pencatatan `BookingLog` dalam satu transaksi dengan pengamanan aksi ganda |
 | Pengujian | Unit test aturan bisnis dan integration test transaksi dengan PostgreSQL |
 
-### Struktur file (bagian Anggota 1)
+### Struktur file (Anggota 1)
 
 ```text
 backend/
